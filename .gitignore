@@ -1,0 +1,23 @@
+# Secrets & local config
+.env
+.env.*
+*.secret
+secrets.json
+
+# Runtime artifacts & caches
+__pycache__/
+*.py[cod]
+*.log
+*.pid
+.ipynb_checkpoints/
+models/
+*.gguf
+
+# Agent local state
+agent_ops/
+lessons.json
+audit_log.jsonl
+
+# OS files
+.DS_Store
+Thumbs.db
