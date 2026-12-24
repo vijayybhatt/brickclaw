@@ -19,17 +19,19 @@ Control your entire Databricks workspace with natural language — from your pho
 
 ---
 
-## Why BrickClaw?
+## Why BrickClaw? (Core Motive: Data Privacy)
 
-Teams want AI to manage jobs, debug failing pipelines, explore Unity Catalog, and write PySpark — **without sending sensitive enterprise data to external AI APIs**.
+The **primary motive** behind building BrickClaw is **strict data privacy**.
 
-BrickClaw solves this in a single self-contained Databricks notebook:
+Teams want AI to manage jobs, debug failing pipelines, explore Unity Catalog, and write PySpark — **without exposing sensitive data, schemas, logs, or workflows to external AI APIs**.
 
-- **100% Local LLM Inference** — Runs `llama-server` strictly on `127.0.0.1:8000` inside your Databricks GPU compute. Zero calls to OpenAI, Anthropic, or Google APIs.
-- **Control Databricks From Your Phone** — Ask questions, trigger/repair jobs, inspect Unity Catalog, and approve destructive actions with inline Telegram buttons.
+With BrickClaw, **every single operation the LLM performs on your data or workflows stays 100% inside your Databricks workspace**. Nothing leaves your Databricks account to OpenAI, Anthropic, Google, or any third-party AI provider.
+
+- **100% Local LLM Inference** — Runs `llama-server` strictly on `127.0.0.1:8000` inside your Databricks GPU compute. All data, metadata, SQL, and workflow execution stays inside your workspace.
+- **Swap Any Messaging Channel Easily** — Out of the box, Cell 8 is pre-configured for **Telegram** (plus an in-notebook chat UI in Cell 9). Because Cell 7 is channel-agnostic, you can easily swap in **Microsoft Teams**, **Slack**, **Discord**, or your own internal web app (built-in **MS Teams Adaptive Card v1.5** payloads included).
+- **Use Your Own Model** — Currently configured with **`OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF`** (`Q8_0`, `Q6_K`, or `Q4_K_M`), and you can easily switch to **any GGUF model** in Cell 1's `MODEL_PROFILES`.
 - **Self-Healing + Self-Improving** — Automatically diagnoses and retries fixable SQL/PySpark errors (up to 4 auto-heal attempts) and saves reusable workspace rules to **`lessons.json`** on your Unity Catalog Volume.
 - **Human-in-the-Loop Safety** — 3-tier policy gate guarantees destructive operations (`DROP`, `DELETE`, `TRUNCATE`, `REVOKE`, production overwrites) **always** require explicit human approval.
-- **Channel-Agnostic Architecture** — Ships with Telegram and an `ipywidgets` notebook chat UI, plus built-in **MS Teams Adaptive Card v1.5** payloads ready to plug in.
 
 ---
 
@@ -60,6 +62,30 @@ flowchart LR
 | **7** | **Channel-Agnostic Gateway** | Shared transport-agnostic layer (`IncomingMessage`, `ChannelReply`, `ApprovalCard` with MS Teams Adaptive Card v1.5 payload), per-thread locks, and slash commands. |
 | **8** | **Telegram Mobile Adapter** | Long-polling bot adapter with forum topic/`message_thread_id` support, user ID allowlist, live status edits, inline Approve/Reject buttons, and Markdown→HTML formatting. |
 | **9** | **In-Notebook Chat UI** | Interactive `ipywidgets` interface with collapsible reasoning traces, Markdown tables, thinking-level & autonomy dropdowns, lessons viewer, and inline approval cards. |
+
+---
+
+## Model Configuration
+
+BrickClaw is currently configured to use:
+
+- **Model:** [`OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF`](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF)
+- **Quantization profiles:** `Q8_0` (~59.4 GB, default), `Q6_K` (~48.0 GB), `Q4_K_M` (~36.0 GB)
+- **Draft head:** `mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf` / `Q4_K_M.gguf` (MTP speculative decoding)
+- **Optional vision projector:** `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (`ENABLE_VISION = True`)
+
+### Switching to a Different Model
+You can easily configure BrickClaw to run **any other GGUF model** compatible with `llama.cpp`:
+1. Open **Cell 1** in `Databricks_agent.py`.
+2. Add or edit an entry in `MODEL_PROFILES` with your preferred `hf_repo`, `model_files`, optional `mtp_file` / `mmproj_file`, and `subdir`.
+3. Set `QUANT_PROFILE` and `MODEL_ALIAS` to match your profile.
+
+---
+
+## Messaging Channels (Telegram, Teams, Slack & More)
+
+- **Currently configured for Telegram** in **Cell 8** (long-polling bot with topic support, user ID allowlist, and inline Approve/Reject buttons), alongside the built-in **in-notebook chat UI** in **Cell 9**.
+- **Easily extensible to Microsoft Teams, Slack, Discord, or internal web apps** — all messaging logic goes through the transport-agnostic `AgentChannelGateway` (**Cell 7**). Simply write a thin adapter that converts incoming messages into `IncomingMessage(...)` and renders `ChannelReply` / `ApprovalCard` (a ready-to-use `to_adaptive_card()` helper for **MS Teams Adaptive Card v1.5** is already built in).
 
 ---
 
