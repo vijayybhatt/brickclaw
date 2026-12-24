@@ -8,7 +8,7 @@ Control your entire Databricks workspace with natural language — from your pho
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Databricks](https://img.shields.io/badge/Databricks-Unity%20Catalog%20%7C%20SQL%20%7C%20PySpark-FF3621?logo=databricks&logoColor=white)](https://databricks.com)
-[![Inference](https://img.shields.io/badge/Inference-llama.cpp%20%7C%20Qwen4-8A2BE2)](https://github.com/ggml-org/llama.cpp)
+[![Inference](https://img.shields.io/badge/Inference-llama.cpp%20%7C%20~200%20tok%2Fs-8A2BE2)](https://github.com/ggml-org/llama.cpp)
 [![Privacy](https://img.shields.io/badge/External%20AI%20APIs-ZERO-00C853)](#privacy--security)
 [![Interface](https://img.shields.io/badge/Control-Telegram%20%7C%20Notebook%20UI-26A5E4?logo=telegram&logoColor=white)](#chat-commands)
 [![Tools](https://img.shields.io/badge/Tools-21%20Built--in-F59E0B)](#whats-inside-databricks_agentpy)
@@ -70,6 +70,8 @@ flowchart LR
 BrickClaw is currently configured to use:
 
 - **Model:** [`OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF`](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF)
+- **Hardware Target:** **Databricks Serverless GPU compute (1× NVIDIA RTX PRO 6000 Blackwell)**
+- **Performance:** Optimized for **~200 tok/s** generation throughput (using Blackwell `sm_120a` CUDA 13.0, Flash Attention, and MTP speculative decoding)
 - **Quantization profiles:** `Q8_0` (~59.4 GB, default), `Q6_K` (~48.0 GB), `Q4_K_M` (~36.0 GB)
 - **Draft head:** `mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf` / `Q4_K_M.gguf` (MTP speculative decoding)
 - **Optional vision projector:** `mmproj-Qwen4-35B-A3B-Uncensored-BF16.gguf` (`ENABLE_VISION = True`)
@@ -147,7 +149,7 @@ You can easily configure BrickClaw to run **any other GGUF model** compatible wi
 
 ## Requirements
 
-- **Compute:** Databricks GPU compute (configured for NVIDIA Blackwell `sm_120a` / CUDA 13.0; adjust `-DCMAKE_CUDA_ARCHITECTURES` in Cell 3 for other GPU architectures).
+- **Compute:** **Databricks Serverless GPU cluster with 1× RTX PRO 6000 (Blackwell `sm_120a` / CUDA 13.0)** — tuned out of the box for **~200 tok/s** (adjust `-DCMAKE_CUDA_ARCHITECTURES` in Cell 3 for other GPU architectures).
 - **Storage:** Unity Catalog Volume for persistent caching of model weights, compiled binary, audit logs, and learned lessons.
 - **Memory:** Sufficient VRAM/RAM for your chosen quantization profile:
   - `Q8_0` (~59.4 GB)
