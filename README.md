@@ -91,6 +91,18 @@ You can easily configure BrickClaw to run **any other GGUF model** compatible wi
 
 ---
 
+## Code Mode Pattern (100% Workspace Coverage)
+
+Inspired by [Cloudflare's Code Mode pattern](https://developers.cloudflare.com/) — built natively in Python/PySpark with **zero Cloudflare or external dependencies** — BrickClaw avoids bloating the LLM's context window with hundreds of individual Databricks SDK/REST tool schemas.
+
+Instead, **Cell 5** keeps the toolkit compact (**21 tools**) and unlocks full workspace control through three universal power tools:
+
+- **`run_python_pyspark`** — Preloads `w` (`WorkspaceClient`), `spark`, `sql()`, `pd`, `json`, and `re` so the agent writes multi-step Python/PySpark scripts to loop, filter, and orchestrate complex SDK workflows in a **single turn**, returning only clipped summaries (`stdout` / `result`).
+- **`databricks_api_request`** — Universal REST caller (`w.api_client.do`) covering any Databricks endpoint not wrapped as a dedicated tool (Lakeflow Pipelines, Serving Endpoints, Vector Search, Secrets, Permissions, Dashboards, Repos, etc.).
+- **`execute_sql`** — Runs any Databricks SQL statement with dynamic Tier 1 / 2 / 3 safety classification.
+
+---
+
 ## Example Prompts
 
 > *"Give me a workspace health overview — any failed job runs today?"*  
