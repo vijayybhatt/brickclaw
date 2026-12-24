@@ -1,10 +1,10 @@
 <div align="center">
 
-# 🧱🦀 BrickClaw
+# 🧱🦀 BrickClaw — **Self-Hosted Local AI Agent for Databricks**
 
-### **Self-Hosted Local AI Agent for Databricks — Zero External AI APIs**
+### **Control Databricks With Natural Language at ~200 tok/s — Zero External AI APIs, 100% Data Privacy**
 
-Control your entire Databricks workspace with natural language — from your phone (**Telegram**) or an **in-notebook chat UI** — powered by a local LLM running **100% inside your Databricks account**.
+Run a private local LLM (**Qwen4-35B-A3B** on **1× RTX PRO 6000 Blackwell**) inside your Databricks workspace and control **Unity Catalog, Jobs, SQL, PySpark, and REST APIs** from your phone (**Telegram / MS Teams / Slack**) or an **in-notebook chat UI** — nothing leaves your Databricks account.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Databricks](https://img.shields.io/badge/Databricks-Unity%20Catalog%20%7C%20SQL%20%7C%20PySpark-FF3621?logo=databricks&logoColor=white)](https://databricks.com)
@@ -13,7 +13,7 @@ Control your entire Databricks workspace with natural language — from your pho
 [![Interface](https://img.shields.io/badge/Control-Telegram%20%7C%20Notebook%20UI-26A5E4?logo=telegram&logoColor=white)](#chat-commands)
 [![Tools](https://img.shields.io/badge/Tools-21%20Built--in-F59E0B)](#whats-inside-databricks_agentpy)
 
-[Quick Start](#quick-start) • [Architecture](#architecture) • [Example Prompts](#example-prompts) • [Privacy & Security](#privacy--security) • [Commands](#chat-commands) • [Contributing](./CONTRIBUTING.md)
+[Quick Start](#quick-start) • [Architecture](#architecture) • [Code Mode](#code-mode-pattern-100-workspace-coverage) • [Privacy & Security](#privacy--security) • [Commands](#chat-commands) • [FAQ](#faq) • [Contributing](./CONTRIBUTING.md)
 
 </div>
 
@@ -167,6 +167,25 @@ Instead, **Cell 5** keeps the toolkit compact (**21 tools**) and unlocks full wo
   - `Q8_0` (~59.4 GB)
   - `Q6_K` (~48.0 GB)
   - `Q4_K_M` (~36.0 GB)
+
+---
+
+## FAQ
+
+### How do I use AI with Databricks without sending data to OpenAI or Anthropic?
+BrickClaw runs `llama-server` strictly on `127.0.0.1:8000` inside your Databricks GPU compute. Every prompt, schema lookup, SQL query, PySpark execution, and workflow action stays **100% inside your Databricks workspace** — zero external AI API calls.
+
+### How do I control Databricks jobs and SQL from my phone?
+Run **Cells 1–8** and message your private Telegram bot using natural language (e.g., *"Show failed job runs today"* or *"Repair run 987654"*). Only numeric user IDs in `ALLOWED_TELEGRAM_USER_IDS` can interact with the bot, and destructive actions show inline **Approve / Reject** buttons.
+
+### Can I connect BrickClaw to Microsoft Teams, Slack, or an internal web app?
+Yes. Cell 7 (`AgentChannelGateway`) is channel-agnostic and ships with a built-in **MS Teams Adaptive Card v1.5** payload (`ApprovalCard.to_adaptive_card()`). Swap out Cell 8 for any Slack, Teams, Discord, or internal web adapter without touching Cells 1–7.
+
+### How does BrickClaw prevent destructive SQL or accidental deletes?
+A **3-tier policy gate** classifies every tool call, SQL statement, and Python/PySpark snippet before execution. Destructive or privileged actions (`DROP`, `DELETE`, `TRUNCATE`, `REVOKE`, `delete_resource`, production notebook overwrites) are **always Tier 3** and pause for explicit human approval.
+
+### Can I use a different LLM or GPU architecture?
+Yes. BrickClaw defaults to `OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF` tuned for **1× RTX PRO 6000 Blackwell (`sm_120a`, ~200 tok/s)**, but you can switch to any `llama.cpp`-compatible GGUF model via `MODEL_PROFILES` in **Cell 1** and change `-DCMAKE_CUDA_ARCHITECTURES` in **Cell 3** for H100, A100, L4, or T4 GPUs.
 
 ---
 
